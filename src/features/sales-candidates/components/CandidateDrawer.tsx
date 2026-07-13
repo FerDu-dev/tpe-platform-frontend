@@ -1219,7 +1219,7 @@ const CandidateDrawer: React.FC<CandidateDrawerProps> = ({ open, onClose, candid
                                                         {currentApp?.salesRequisition ? (
                                                             <Space direction="vertical" size={0}>
                                                                 <Text strong style={{ color: '#2b457c' }}>
-                                                                    {typeof currentApp.salesRequisition.zone === 'object' && currentApp.salesRequisition.zone !== null ? currentApp.salesRequisition.zone.name : (currentApp.salesRequisition.zone || 'N/A')} | {currentApp.salesRequisition.title}
+                                                                    {currentApp.salesRequisition.zone ? `${typeof currentApp.salesRequisition.zone === 'object' ? currentApp.salesRequisition.zone.name : currentApp.salesRequisition.zone} | ` : ''}{currentApp.salesRequisition.title}
                                                                 </Text>
                                                                 <Text type="secondary" style={{ fontSize: '12px' }}>
                                                                     {typeof currentApp.salesRequisition.company === 'object' && currentApp.salesRequisition.company !== null ? currentApp.salesRequisition.company.name : (currentApp.salesRequisition.company || 'N/A')}

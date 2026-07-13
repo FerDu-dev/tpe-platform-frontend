@@ -104,6 +104,14 @@ export const PERMISSIONS = {
     adminHires: {
         read: 'Ver'
     },
+    
+    // === MÓDULOS DE REPORTES ===
+    salesReports: {
+        read: 'Ver'
+    },
+    adminReports: {
+        read: 'Ver'
+    },
 
     // === MÓDULO DE CONFIGURACIÓN ===
     users: {

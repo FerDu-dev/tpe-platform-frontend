@@ -94,6 +94,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                     onClick: () => navigate('/zones'),
                     module: 'zones',
                 },
+                {
+                    key: '/sales-reports',
+                    label: 'Reportes y Métricas',
+                    onClick: () => navigate('/sales-reports'),
+                    module: 'salesReports',
+                },
             ]
         },
         {
@@ -113,6 +119,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                     label: 'Requisiciones',
                     onClick: () => navigate('/administrative-requisitions'),
                     module: 'adminRequisitions',
+                },
+                {
+                    key: '/administrative-reports',
+                    label: 'Reportes y Métricas',
+                    onClick: () => navigate('/administrative-reports'),
+                    module: 'adminReports',
                 }
             ]
         },

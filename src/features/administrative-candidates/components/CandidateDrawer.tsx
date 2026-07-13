@@ -1885,7 +1885,7 @@ const CandidateDrawer: React.FC<CandidateDrawerProps> = ({ open, onClose, candid
                                 <Col span={11}>
                                     <Card size="small" title="Requisición / Vacante" bordered={false} style={{ background: '#e6f7ff' }}>
                                         <Space direction="vertical" size={2}>
-                                            <Text strong style={{ fontSize: 16 }}>{targetRequisition?.title || 'N/A'}</Text>
+                                            <Text strong style={{ fontSize: 16 }}>{targetRequisition?.title || (targetRequisition?.department && targetRequisition?.position ? `${targetRequisition.department} / ${targetRequisition.position}` : 'N/A')}</Text>
                                             <Text type="secondary">{companyDisplay}</Text>
                                             <Space>
                                                 <Tag color="blue">{idxDisplay}</Tag>

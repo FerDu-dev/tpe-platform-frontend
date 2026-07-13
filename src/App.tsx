@@ -9,6 +9,7 @@ import UsersPage from './features/users/pages/UsersPage';
 import RolesPage from './features/roles/pages/RolesPage';
 import CompaniesPage from './features/companies/pages/CompaniesPage';
 import ZonesPage from './features/zones/pages/ZonesPage';
+import ReportsPage from './features/reports/pages/ReportsPage';
 import ProtectedRoute from './features/auth/components/ProtectedRoute';
 import PermissionRoute from './features/auth/components/PermissionRoute';
 import MainLayout from './components/MainLayout';
@@ -116,6 +117,32 @@ const App: React.FC = () => {
                             <PermissionRoute module="candidates">
                                 <MainLayout>
                                     <AdminDashboardPage />
+                                </MainLayout>
+                            </PermissionRoute>
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/sales-reports"
+                    element={
+                        <ProtectedRoute allowedEntity="staff" redirectTo="/login">
+                            <PermissionRoute module="salesReports">
+                                <MainLayout>
+                                    <ReportsPage type="sales" />
+                                </MainLayout>
+                            </PermissionRoute>
+                        </ProtectedRoute>
+                    }
+                />
+                
+                <Route
+                    path="/administrative-reports"
+                    element={
+                        <ProtectedRoute allowedEntity="staff" redirectTo="/login">
+                            <PermissionRoute module="adminReports">
+                                <MainLayout>
+                                    <ReportsPage type="administrative" />
                                 </MainLayout>
                             </PermissionRoute>
                         </ProtectedRoute>

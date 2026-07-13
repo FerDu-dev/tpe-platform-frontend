@@ -22,9 +22,11 @@ const MODULE_TRANSLATIONS: Record<string, string> = {
     requisitions: 'Requisiciones',
     hires: 'Contrataciones',
     zones: 'Zonas',
+    salesReports: 'Reportes y Métricas',
     adminCandidates: 'Candidatos (Admin)',
     adminRequisitions: 'Requisiciones (Admin)',
     adminHires: 'Contrataciones (Admin)',
+    adminReports: 'Reportes y Métricas (Admin)',
     users: 'Usuarios',
     roles: 'Roles y Permisos',
     companies: 'Compañías',
@@ -33,8 +35,8 @@ const MODULE_TRANSLATIONS: Record<string, string> = {
 };
 
 const MODULE_GROUPS = [
-    { title: 'Área de Ventas', keys: ['candidates', 'requisitions', 'hires', 'zones'] },
-    { title: 'Área Administrativa', keys: ['adminCandidates', 'adminRequisitions', 'adminHires'] },
+    { title: 'Área de Ventas', keys: ['candidates', 'requisitions', 'hires', 'zones', 'salesReports'] },
+    { title: 'Área Administrativa', keys: ['adminCandidates', 'adminRequisitions', 'adminHires', 'adminReports'] },
     { title: 'Configuración y Global', keys: ['users', 'roles', 'companies', 'dashboard', 'workflows'] }
 ];
 

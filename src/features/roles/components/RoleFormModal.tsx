@@ -132,6 +132,7 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({ visible, onCancel, onSucc
                         {renderPanel('requisitions', 'Requisiciones')}
                         {renderPanel('hires', 'Contrataciones')}
                         {renderPanel('zones', 'Zonas')}
+                        {renderPanel('salesReports', 'Reportes y Métricas')}
                     </Collapse>
                 </div>
             )
@@ -146,6 +147,7 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({ visible, onCancel, onSucc
                         {renderPanel('adminCandidates', 'Candidatos')}
                         {renderPanel('adminRequisitions', 'Requisiciones')}
                         {renderPanel('adminHires', 'Contrataciones')}
+                        {renderPanel('adminReports', 'Reportes y Métricas')}
                     </Collapse>
                 </div>
             )
