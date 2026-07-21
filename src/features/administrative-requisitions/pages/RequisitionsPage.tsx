@@ -32,12 +32,12 @@ const RequisitionsPage: React.FC = () => {
 
     // Derived reactive states
     const selectedRequisition = React.useMemo(() =>
-        requisitions.find(r => r.id === selectedId) || null,
+        requisitions.find(r => r.id.toString() === selectedId) || null,
         [requisitions, selectedId]
     );
 
     const requisitionToEdit = React.useMemo(() =>
-        requisitions.find(r => r.id === editingId) || null,
+        requisitions.find(r => r.id.toString() === editingId) || null,
         [requisitions, editingId]
     );
 

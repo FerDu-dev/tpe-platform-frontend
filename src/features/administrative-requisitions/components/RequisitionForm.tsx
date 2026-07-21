@@ -3,7 +3,7 @@ import { Modal, Form, Select, Input, message, Checkbox, DatePicker, Row, Col } f
 import { WarningOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 import { Divider, Space, Button } from 'antd';
 import { useAppDispatch, useAppSelector } from '../../../app/store';
-import { selectCompanies, selectAdminPositions, selectAdminDepartments, selectAdminLevels, addAdminPosition, removeAdminPosition, addAdminDepartment, removeAdminDepartment, addAdminLevel, removeAdminLevel, setCompanies } from '../../../store/masterDataSlice';
+import { selectCompanies, selectAdminPositions, selectAdminDepartments, selectAdminLevels, selectAdminAreas, addAdminPosition, removeAdminPosition, addAdminDepartment, removeAdminDepartment, addAdminLevel, removeAdminLevel, addAdminArea, removeAdminArea, setCompanies } from '../../../store/masterDataSlice';
 import { createRequisition, updateRequisition } from '../store/adminRequisitionsSlice';
 import { VENEZUELA_STATES } from '../../../constants/venezuela';
 import type { Priority, AdministrativeRequisition } from '../../../types';
@@ -23,6 +23,8 @@ interface RequisitionFormProps {
 const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requisition, loading }) => {
     const [form] = Form.useForm();
     const dispatch = useAppDispatch();
+    const [isDirty, setIsDirty] = React.useState(false);
+    const [isValid, setIsValid] = React.useState(false);
     const isConfidential = Form.useWatch('isConfidential', form);
     const companies = useAppSelector(selectCompanies);
 
@@ -35,20 +37,22 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
     const adminPositions = useAppSelector(selectAdminPositions) || [];
     const adminDepartments = useAppSelector(selectAdminDepartments) || [];
     const adminLevels = useAppSelector(selectAdminLevels) || [];
+    const adminAreas = useAppSelector(selectAdminAreas) || [];
     
     const [newItemName, setNewItemName] = React.useState('');
-    const [newItemType, setNewItemType] = React.useState<'position' | 'department' | 'level' | null>(null);
+    const [newItemType, setNewItemType] = React.useState<'position' | 'department' | 'level' | 'area' | null>(null);
 
-    const handleCreateNew = (type: 'position' | 'department' | 'level') => {
+    const handleCreateNew = (type: 'position' | 'department' | 'level' | 'area') => {
         if (!newItemName.trim()) return;
         if (type === 'position') dispatch(addAdminPosition(newItemName));
         if (type === 'department') dispatch(addAdminDepartment(newItemName));
         if (type === 'level') dispatch(addAdminLevel(newItemName));
+        if (type === 'area') dispatch(addAdminArea(newItemName));
         message.success(`Añadido correctamente`);
         setNewItemName('');
     };
 
-    const handleDelete = (type: 'position' | 'department' | 'level', name: string, e: React.MouseEvent) => {
+    const handleDelete = (type: 'position' | 'department' | 'level' | 'area', name: string, e: React.MouseEvent) => {
         e.stopPropagation();
         Modal.confirm({
             title: '¿Eliminar este elemento?',
@@ -60,10 +64,11 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
                 if (type === 'position') dispatch(removeAdminPosition(name));
                 if (type === 'department') dispatch(removeAdminDepartment(name));
                 if (type === 'level') dispatch(removeAdminLevel(name));
+                if (type === 'area') dispatch(removeAdminArea(name));
                 message.success('Eliminado correctamente');
                 
                 // Clear from form if currently selected
-                const formField = type === 'position' ? 'position' : type === 'department' ? 'department' : 'levelAndStep';
+                const formField = type === 'position' ? 'position' : type === 'department' ? 'department' : type === 'area' ? 'area' : 'levelAndStep';
                 if (form.getFieldValue(formField) === name) {
                     form.setFieldValue(formField, undefined);
                 }
@@ -71,7 +76,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
         });
     };
 
-    const renderDropdown = (menu: React.ReactElement, type: 'position' | 'department' | 'level') => (
+    const renderDropdown = (menu: React.ReactElement, type: 'position' | 'department' | 'level' | 'area') => (
         <>
             {menu}
             <Divider style={{ margin: '8px 0' }} />
@@ -109,6 +114,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
                     requestedBy: requisition.requestedBy,
                     priority: requisition.priority,
                     type: requisition.type,
+                    area: requisition.area,
                     department: requisition.department,
                     position: requisition.position,
                     levelAndStep: requisition.levelAndStep,
@@ -128,8 +134,44 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
                     vacanciesCount: 1 
                 });
             }
+            
+            setIsDirty(false);
+            // Run initial validation check slightly delayed to allow values to settle
+            setTimeout(() => {
+                form.validateFields({ validateOnly: true })
+                    .then(() => setIsValid(true))
+                    .catch(() => setIsValid(false));
+            }, 100);
         }
     }, [open, requisition, form]);
+
+    const handleValuesChange = () => {
+        setIsDirty(true);
+        setTimeout(() => {
+            form.validateFields({ validateOnly: true })
+                .then(() => setIsValid(true))
+                .catch(() => setIsValid(false));
+        }, 50);
+    };
+
+    const handleCancel = () => {
+        if (isDirty) {
+            Modal.confirm({
+                title: '¿Estás seguro de descartar los cambios?',
+                content: 'Tienes cambios sin guardar. Si cierras, perderás la información modificada.',
+                okText: 'Sí, descartar',
+                cancelText: 'Continuar editando',
+                onOk: () => {
+                    form.resetFields();
+                    setIsDirty(false);
+                    onClose();
+                }
+            });
+        } else {
+            form.resetFields();
+            onClose();
+        }
+    };
 
     const handleSubmit = async (values: any) => {
         try {
@@ -138,6 +180,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
                 requestedBy: values.requestedBy,
                 priority: values.priority as Priority,
                 type: values.type,
+                area: values.area,
                 department: values.department,
                 position: values.position,
                 levelAndStep: values.levelAndStep,
@@ -162,6 +205,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
             }
 
             form.resetFields();
+            setIsDirty(false);
             onClose();
         } catch (error: any) {
             message.error(error || 'Error al procesar la requisición');
@@ -172,16 +216,19 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
         <Modal
             title={requisition ? "Editar Requisición Administrativa" : "Nueva Requisición Administrativa"}
             open={open}
-            onCancel={onClose}
+            onCancel={handleCancel}
             onOk={() => form.submit()}
             okText={requisition ? "Guardar Cambios" : "Crear Requisición"}
             cancelText="Cancelar"
             confirmLoading={loading}
+            okButtonProps={{ disabled: requisition ? (!isDirty || !isValid) : !isValid }}
             width={700}
             style={{ top: 20 }}
             zIndex={1100}
+            maskClosable={false}
+            styles={{ body: { maxHeight: 'calc(100vh - 200px)', overflowY: 'auto', overflowX: 'hidden' } }}
         >
-            <Form form={form} layout="vertical" onFinish={handleSubmit}>
+            <Form form={form} layout="vertical" onFinish={handleSubmit} onValuesChange={handleValuesChange}>
                 <Row gutter={16}>
                     <Col span={12}>
                         <Form.Item name="companyId" label="Empresa" rules={[{ required: true, message: 'Requerido' }]}>
@@ -191,7 +238,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
                         </Form.Item>
                     </Col>
                     <Col span={12}>
-                        <Form.Item name="requestedBy" label="Solicitado por">
+                        <Form.Item name="requestedBy" label="Solicitado por" rules={[{ required: true, message: 'Requerido' }]}>
                             <Input placeholder="Nombre de la persona que solicita" />
                         </Form.Item>
                     </Col>
@@ -219,13 +266,14 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
 
                 <Row gutter={16}>
                     <Col span={12}>
-                        <Form.Item name="department" label="Departamento">
+                        <Form.Item name="department" label="Departamento" rules={[{ required: true, message: 'Requerido' }]}>
                             <Select 
                                 placeholder="Seleccionar o crear Departamento"
                                 dropdownRender={(menu) => renderDropdown(menu, 'department')}
+                                optionLabelProp="label"
                             >
                                 {adminDepartments.map(p => (
-                                    <Option key={p} value={p}>
+                                    <Option key={p} value={p} label={p}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <span>{p}</span>
                                             <DeleteOutlined 
@@ -239,13 +287,38 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
                         </Form.Item>
                     </Col>
                     <Col span={12}>
+                        <Form.Item name="area" label="Área" rules={[{ required: true, message: 'Requerido' }]}>
+                            <Select 
+                                placeholder="Seleccionar o crear Área"
+                                dropdownRender={(menu) => renderDropdown(menu, 'area')}
+                                optionLabelProp="label"
+                            >
+                                {adminAreas.map(p => (
+                                    <Option key={p} value={p} label={p}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <span>{p}</span>
+                                            <DeleteOutlined 
+                                                style={{ color: '#ff4d4f' }} 
+                                                onClick={(e: any) => handleDelete('area', p, e)} 
+                                            />
+                                        </div>
+                                    </Option>
+                                ))}
+                            </Select>
+                        </Form.Item>
+                    </Col>
+                </Row>
+
+                <Row gutter={16}>
+                    <Col span={12}>
                         <Form.Item name="position" label="Cargo / Posición" rules={[{ required: true, message: 'Requerido' }]}>
                             <Select 
                                 placeholder="Seleccionar o crear Cargo"
                                 dropdownRender={(menu) => renderDropdown(menu, 'position')}
+                                optionLabelProp="label"
                             >
                                 {adminPositions.map(p => (
-                                    <Option key={p} value={p}>
+                                    <Option key={p} value={p} label={p}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <span>{p}</span>
                                             <DeleteOutlined 
@@ -262,13 +335,14 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
 
                 <Row gutter={16}>
                     <Col span={12}>
-                        <Form.Item name="levelAndStep" label="Nivel y Paso (Escala)">
+                        <Form.Item name="levelAndStep" label="Nivel y Paso (Escala)" rules={[{ required: true, message: 'Requerido' }]}>
                             <Select 
                                 placeholder="Seleccionar o crear Nivel"
                                 dropdownRender={(menu) => renderDropdown(menu, 'level')}
+                                optionLabelProp="label"
                             >
                                 {adminLevels.map(p => (
-                                    <Option key={p} value={p}>
+                                    <Option key={p} value={p} label={p}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <span>{p}</span>
                                             <DeleteOutlined 
@@ -282,7 +356,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
                         </Form.Item>
                     </Col>
                     <Col span={12}>
-                        <Form.Item name="schedule" label="Horario">
+                        <Form.Item name="schedule" label="Horario" rules={[{ required: true, message: 'Requerido' }]}>
                             <Select placeholder="Seleccionar Horario">
                                 <Option value="Tiempo Completo">Tiempo Completo</Option>
                                 <Option value="Medio Tiempo">Medio Tiempo</Option>
@@ -293,8 +367,8 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
 
                 <Row gutter={16}>
                     <Col span={12}>
-                        <Form.Item name="country" label="País">
-                            <Select placeholder="Seleccionar País">
+                        <Form.Item name="country" label="País" rules={[{ required: true, message: 'Requerido' }]}>
+                            <Select disabled placeholder="Seleccionar País">
                                 {COUNTRIES.map(c => <Option key={c} value={c}>{c}</Option>)}
                             </Select>
                         </Form.Item>
@@ -318,6 +392,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ open, onClose, requis
                         <Form.Item
                             name="requestDate"
                             label="Fecha de Solicitud"
+                            rules={[{ required: true, message: 'Requerido' }]}
                             extra="Si no se modifica, se asignará la fecha de hoy."
                         >
                             <DatePicker showTime format="DD/MM/YYYY HH:mm" style={{ width: '100%' }} />

@@ -32,12 +32,12 @@ const RequisitionsPage: React.FC = () => {
 
     // Derived reactive states
     const selectedRequisition = React.useMemo(() =>
-        requisitions.find(r => r.id === selectedId) || null,
+        requisitions.find(r => r.id.toString() === selectedId) || null,
         [requisitions, selectedId]
     );
 
     const requisitionToEdit = React.useMemo(() =>
-        requisitions.find(r => r.id === editingId) || null,
+        requisitions.find(r => r.id.toString() === editingId) || null,
         [requisitions, editingId]
     );
 
@@ -54,7 +54,7 @@ const RequisitionsPage: React.FC = () => {
     };
 
     const handleOpenEdit = (requisition: Requisition) => {
-        setEditingId(requisition.id);
+        setEditingId(requisition.id.toString());
         setIsFormOpen(true);
     };
 
@@ -74,7 +74,7 @@ const RequisitionsPage: React.FC = () => {
     }, [error]);
 
     const handleRowClick = (record: Requisition) => {
-        setSelectedId(record.id);
+        setSelectedId(record.id.toString());
     };
 
     useEffect(() => {

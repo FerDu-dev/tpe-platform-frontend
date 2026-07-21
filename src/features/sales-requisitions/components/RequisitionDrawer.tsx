@@ -197,6 +197,9 @@ const RequisitionDrawer: React.FC<RequisitionDrawerProps> = ({
                         text={requisition.priority}
                     />
                 </Descriptions.Item>
+                <Descriptions.Item label="Nivel y Paso">
+                    {requisition.levelAndStep || <span style={{ color: '#bfbfbf' }}>No especificado</span>}
+                </Descriptions.Item>
                 <Descriptions.Item label="Solicitado por">
                     {requisition.requestedBy || <span style={{ color: '#bfbfbf' }}>No especificado</span>}
                 </Descriptions.Item>

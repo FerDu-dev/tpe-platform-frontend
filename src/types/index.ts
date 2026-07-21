@@ -129,6 +129,8 @@ export interface Candidate {
     cvUrl?: string;
     videoUrl?: string;
     psychTestUrl?: string;
+    quantitativeScore?: number;
+    qualitativeScore?: string;
     personalInterviewUrl?: string;
     technicalInterviewUrl?: string;
     personalInterviewDate?: string;
@@ -223,6 +225,7 @@ export interface Requisition {
     vacanciesCount: number;
     createdDate: string;
     department: string;
+    levelAndStep?: string;
     location: string;
     zone?: any;
     state?: State;
@@ -265,6 +268,7 @@ export interface AdministrativeRequisition {
     requestedBy?: string;
     priority: Priority;
     type: string;
+    area?: string;
     department?: string;
     position?: string;
     levelAndStep?: string;

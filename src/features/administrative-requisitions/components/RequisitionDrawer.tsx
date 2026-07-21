@@ -201,6 +201,7 @@ const RequisitionDrawer: React.FC<RequisitionDrawerProps> = ({
                 <Descriptions.Item label="Fecha de Solicitud">
                     {reqDate ? new Date(reqDate).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : 'N/A'}
                 </Descriptions.Item>
+                <Descriptions.Item label="Área">{requisition.area || 'N/A'}</Descriptions.Item>
                 <Descriptions.Item label="Departamento">{requisition.department || 'N/A'}</Descriptions.Item>
                 <Descriptions.Item label="Nivel y Paso">{requisition.levelAndStep || 'N/A'}</Descriptions.Item>
                 <Descriptions.Item label="Horario">{requisition.schedule || 'N/A'}</Descriptions.Item>

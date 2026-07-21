@@ -14,6 +14,7 @@ const mapRequisition = (r: any): Requisition => ({
     vacanciesCount: r.vacanciesCount || 0,
     createdDate: r.createdAt,
     department: r.department || 'N/A',
+    levelAndStep: r.levelAndStep,
     stateId: r.stateId,
     municipalityId: r.municipalityId,
     zoneId: r.zoneId,

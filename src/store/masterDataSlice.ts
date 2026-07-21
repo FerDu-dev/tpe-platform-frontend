@@ -7,6 +7,7 @@ interface MasterDataState {
     adminPositions: string[];
     adminDepartments: string[];
     adminLevels: string[];
+    adminAreas: string[];
     zones: string[];
     states: string[];
     routes: string[];
@@ -18,6 +19,7 @@ const initialState: MasterDataState = {
     adminPositions: ['Analista', 'Coordinador', 'Gerente', 'Director'],
     adminDepartments: ['Recursos Humanos', 'Finanzas', 'Tecnología', 'Operaciones'],
     adminLevels: ['Junior', 'Semi-Senior', 'Senior', 'Nivel 1, Paso 1'],
+    adminAreas: ['Comercial', 'Operativa', 'Administrativa'],
     zones: ['8', '21', '22', '34', '46', '56', '63', '69', '76', '77', '89', '91', '93', '95', '102', '103', '107', '136', '137', '141', '154', '168', '172', '174', '185', '196', '211', 'Adjunto', 'Especializado', 'Focalizado', 'Promotor', 'Supervisor'],
     states: [
         'Amazonas', 'Anzoátegui', 'Apure', 'Aragua', 'Barinas', 'Bolívar', 'Carabobo', 'Cojedes',
@@ -87,19 +89,29 @@ const masterDataSlice = createSlice({
         removeAdminLevel: (state, action: PayloadAction<string>) => {
             state.adminLevels = state.adminLevels.filter(p => p !== action.payload);
         },
+        addAdminArea: (state, action: PayloadAction<string>) => {
+            if (!state.adminAreas.includes(action.payload)) {
+                state.adminAreas.push(action.payload);
+                state.adminAreas.sort();
+            }
+        },
+        removeAdminArea: (state, action: PayloadAction<string>) => {
+            state.adminAreas = state.adminAreas.filter(p => p !== action.payload);
+        },
         removePosition: (state, action: PayloadAction<string>) => {
             state.positions = state.positions.filter(p => p !== action.payload);
         }
     }
 });
 
-export const { setCompanies, addCompany, addPosition, addZone, addRoute, removePosition, addAdminPosition, removeAdminPosition, addAdminDepartment, removeAdminDepartment, addAdminLevel, removeAdminLevel } = masterDataSlice.actions;
+export const { setCompanies, addCompany, addPosition, addZone, addRoute, removePosition, addAdminPosition, removeAdminPosition, addAdminDepartment, removeAdminDepartment, addAdminLevel, removeAdminLevel, addAdminArea, removeAdminArea } = masterDataSlice.actions;
 
 export const selectCompanies = (state: { masterData: MasterDataState }) => state.masterData.companies;
 export const selectPositions = (state: { masterData: MasterDataState }) => state.masterData.positions;
 export const selectAdminPositions = (state: { masterData: MasterDataState }) => state.masterData.adminPositions;
 export const selectAdminDepartments = (state: { masterData: MasterDataState }) => state.masterData.adminDepartments;
 export const selectAdminLevels = (state: { masterData: MasterDataState }) => state.masterData.adminLevels;
+export const selectAdminAreas = (state: { masterData: MasterDataState }) => state.masterData.adminAreas;
 export const selectZones = (state: { masterData: MasterDataState }) => state.masterData.zones;
 export const selectStates = (state: { masterData: MasterDataState }) => state.masterData.states;
 export const selectRoutes = (state: { masterData: MasterDataState }) => state.masterData.routes;

@@ -9,6 +9,7 @@ const mapRequisition = (r: any): AdministrativeRequisition => ({
     requestedBy: r.requestedBy,
     priority: r.priority,
     type: r.type || 'N/A',
+    area: r.area,
     department: r.department || 'N/A',
     position: r.position || 'N/A',
     levelAndStep: r.levelAndStep,

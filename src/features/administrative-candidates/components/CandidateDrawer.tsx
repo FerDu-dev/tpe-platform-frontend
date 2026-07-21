@@ -350,20 +350,63 @@ const CandidateDrawer: React.FC<CandidateDrawerProps> = ({ open, onClose, candid
     };
 
     const handleReject = () => {
+        // let selectedReason = '';
+        
+        const RejectReasonContent = () => {
+            const [reasonType, setReasonType] = useState<string>('');
+            const [otherReason, setOtherReason] = useState<string>('');
+            
+            useEffect(() => {
+                const finalReason = reasonType === 'Otro' ? otherReason : reasonType;
+                const selectElement = document.getElementById('reject-reason-hidden-input') as HTMLInputElement;
+                if (selectElement) {
+                    selectElement.value = finalReason;
+                }
+            }, [reasonType, otherReason]);
+
+            return (
+                <div style={{ marginTop: '16px' }}>
+                    <Text>Indica el motivo de rechazo:</Text>
+                    <Select 
+                        style={{ width: '100%', marginTop: '8px' }} 
+                        placeholder="Seleccione un motivo..."
+                        onChange={(val) => setReasonType(val)}
+                    >
+                        <Select.Option value="no apto en pruebas">No apto en pruebas</Select.Option>
+                        <Select.Option value="no apto en video">No apto en video</Select.Option>
+                        <Select.Option value="no levanto las competencias durante la entrevista de personal">No levantó las competencias durante la entrevista de personal</Select.Option>
+                        <Select.Option value="no apto en referencias/evaluacion fisica">No apto en referencias / evaluación física</Select.Option>
+                        <Select.Option value="rechazó propuesta salarial">Rechazó propuesta salarial</Select.Option>
+                        <Select.Option value="Otro">Otro</Select.Option>
+                    </Select>
+                    {reasonType === 'Otro' && (
+                        <Input.TextArea 
+                            rows={2} 
+                            style={{ marginTop: '8px' }} 
+                            placeholder="Especifique el motivo..."
+                            onChange={(e) => setOtherReason(e.target.value)}
+                        />
+                    )}
+                    <input type="hidden" id="reject-reason-hidden-input" />
+                </div>
+            );
+        };
+
         Modal.confirm({
             title: '¿Estás seguro de rechazar a este candidato?',
-            content: (
-                <div style={{ marginTop: '16px' }}>
-                    <Text>Indica brevemente el motivo:</Text>
-                    <Input.TextArea id="reject-reason-input" rows={3} style={{ marginTop: '8px' }} />
-                </div>
-            ),
+            content: <RejectReasonContent />,
             okText: 'Rechazar',
             okType: 'danger',
             cancelText: 'Cancelar',
             onOk: async () => {
-                const reason = (document.getElementById('reject-reason-input') as HTMLTextAreaElement).value;
-                if (!reason) return message.error('El motivo es obligatorio');
+                const reasonElement = document.getElementById('reject-reason-hidden-input') as HTMLInputElement;
+                const reason = reasonElement ? reasonElement.value.trim() : '';
+                
+                if (!reason) {
+                    message.error('El motivo es obligatorio');
+                    return Promise.reject(new Error('El motivo es obligatorio'));
+                }
+                
                 // CLOSE candidate drawer on rejection as they move out of view
                 await handleAction(async () => { await adminCandidateService.rejectCandidate(activeCandidate.id, reason); }, true, true);
             }
@@ -1475,6 +1518,16 @@ const CandidateDrawer: React.FC<CandidateDrawerProps> = ({ open, onClose, candid
                                                     >
                                                         Ver Resultados
                                                     </Button>
+                                                )}
+                                                {(activeCandidate.quantitativeScore !== undefined && activeCandidate.quantitativeScore !== null) && (
+                                                    <div style={{ flex: 1, padding: '0 8px' }}>
+                                                        <Text strong style={{ fontSize: '12px' }}>Puntaje:</Text> <Text style={{ fontSize: '12px' }}>{activeCandidate.quantitativeScore}</Text>
+                                                    </div>
+                                                )}
+                                                {activeCandidate.qualitativeScore && (
+                                                    <div style={{ flex: 1, padding: '0 8px' }}>
+                                                        <Text strong style={{ fontSize: '12px' }}>Calificación:</Text> <Text style={{ fontSize: '12px' }}>{activeCandidate.qualitativeScore}</Text>
+                                                    </div>
                                                 )}
                                                 <Upload
                                                     accept=".pdf"
