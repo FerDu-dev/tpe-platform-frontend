@@ -162,6 +162,7 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({ visible, onCancel, onSucc
                         {renderPanel('users', 'Usuarios')}
                         {renderPanel('roles', 'Roles')}
                         {renderPanel('companies', 'Compañías')}
+                        {renderPanel('emails', 'Plantillas de Correo')}
                         {renderPanel('dashboard', 'Dashboard (Global)')}
                     </Collapse>
                 </div>
