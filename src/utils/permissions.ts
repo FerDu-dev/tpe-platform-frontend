@@ -126,6 +126,12 @@ export const PERMISSIONS = {
         update: 'Editar',
         delete: 'Eliminar'
     },
+    emails: {
+        read: 'Ver',
+        create: 'Crear',
+        update: 'Editar',
+        delete: 'Eliminar'
+    },
     companies: {
         read: 'Ver',
         create: 'Crear',

@@ -11,6 +11,7 @@ import {
     SafetyCertificateOutlined,
     SettingOutlined,
     BankOutlined,
+    MailOutlined
 } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../app/store';
@@ -154,6 +155,13 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                     label: 'Empresas',
                     module: 'companies',
                     onClick: () => navigate('/companies'),
+                },
+                {
+                    key: '/emails-catalog',
+                    icon: <MailOutlined style={{ fontSize: '18px' }} />,
+                    label: 'Plantillas de Correos',
+                    module: 'emails',
+                    onClick: () => navigate('/emails-catalog'),
                 }
             ]
         },
