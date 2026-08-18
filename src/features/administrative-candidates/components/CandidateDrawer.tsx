@@ -351,11 +351,11 @@ const CandidateDrawer: React.FC<CandidateDrawerProps> = ({ open, onClose, candid
 
     const handleReject = () => {
         // let selectedReason = '';
-        
+
         const RejectReasonContent = () => {
             const [reasonType, setReasonType] = useState<string>('');
             const [otherReason, setOtherReason] = useState<string>('');
-            
+
             useEffect(() => {
                 const finalReason = reasonType === 'Otro' ? otherReason : reasonType;
                 const selectElement = document.getElementById('reject-reason-hidden-input') as HTMLInputElement;
@@ -367,8 +367,8 @@ const CandidateDrawer: React.FC<CandidateDrawerProps> = ({ open, onClose, candid
             return (
                 <div style={{ marginTop: '16px' }}>
                     <Text>Indica el motivo de rechazo:</Text>
-                    <Select 
-                        style={{ width: '100%', marginTop: '8px' }} 
+                    <Select
+                        style={{ width: '100%', marginTop: '8px' }}
                         placeholder="Seleccione un motivo..."
                         onChange={(val) => setReasonType(val)}
                     >
@@ -380,9 +380,9 @@ const CandidateDrawer: React.FC<CandidateDrawerProps> = ({ open, onClose, candid
                         <Select.Option value="Otro">Otro</Select.Option>
                     </Select>
                     {reasonType === 'Otro' && (
-                        <Input.TextArea 
-                            rows={2} 
-                            style={{ marginTop: '8px' }} 
+                        <Input.TextArea
+                            rows={2}
+                            style={{ marginTop: '8px' }}
                             placeholder="Especifique el motivo..."
                             onChange={(e) => setOtherReason(e.target.value)}
                         />
@@ -401,12 +401,12 @@ const CandidateDrawer: React.FC<CandidateDrawerProps> = ({ open, onClose, candid
             onOk: async () => {
                 const reasonElement = document.getElementById('reject-reason-hidden-input') as HTMLInputElement;
                 const reason = reasonElement ? reasonElement.value.trim() : '';
-                
+
                 if (!reason) {
                     message.error('El motivo es obligatorio');
                     return Promise.reject(new Error('El motivo es obligatorio'));
                 }
-                
+
                 // CLOSE candidate drawer on rejection as they move out of view
                 await handleAction(async () => { await adminCandidateService.rejectCandidate(activeCandidate.id, reason); }, true, true);
             }

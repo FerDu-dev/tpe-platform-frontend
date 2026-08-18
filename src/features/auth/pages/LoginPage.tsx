@@ -187,7 +187,7 @@ const LoginPage: React.FC = () => {
                             marginBottom: '20px',
                         }}
                     >
-                        Encuentra al talento<br />
+                        Encuentra el talento<br />
                         <span style={{ color: '#E91E8C' }}>ideal</span> para tu equipo
                     </Title>
                     <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: '18px' }}>

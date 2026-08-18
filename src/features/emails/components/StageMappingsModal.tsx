@@ -54,7 +54,7 @@ const StageMappingsModal: React.FC<StageMappingsModalProps> = ({ visible, onClos
         try {
             await emailsService.assignEmailToStage(selectedStage, {
                 emailTemplateId: newTemplateId,
-                delayHours: newDelay
+                delayMinutes: newDelay
             });
             message.success('Plantilla asignada a la fase exitosamente');
             setNewTemplateId(null);
@@ -77,9 +77,9 @@ const StageMappingsModal: React.FC<StageMappingsModalProps> = ({ visible, onClos
         }
     };
 
-    const handleUpdateDelay = async (id: number, delayHours: number) => {
+    const handleUpdateDelay = async (id: number, delayMinutes: number) => {
         try {
-            await emailsService.updateStageEmail(id, { delayHours });
+            await emailsService.updateStageEmail(id, { delayMinutes });
             message.success('Retraso actualizado');
             fetchStageEmails(selectedStage);
         } catch (error) {
@@ -102,8 +102,8 @@ const StageMappingsModal: React.FC<StageMappingsModalProps> = ({ visible, onClos
         },
         {
             title: 'Retraso (Horas)',
-            dataIndex: 'delayHours',
-            key: 'delayHours',
+            dataIndex: 'delayMinutes',
+            key: 'delayMinutes',
             render: (delay: number, record: StageEmail) => (
                 <InputNumber 
                     min={0} 

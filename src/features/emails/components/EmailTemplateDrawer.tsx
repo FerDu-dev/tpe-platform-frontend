@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Drawer, Form, Input, Button, message, Space, Tabs } from 'antd';
+import { Drawer, Form, Input, Button, message, Space, Tabs, Switch, Tooltip, InputNumber } from 'antd';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { emailsService, EmailTemplate } from '../../../services/emailsService';
@@ -15,6 +15,45 @@ const EmailTemplateDrawer: React.FC<EmailTemplateDrawerProps> = ({ visible, onCl
     const [form] = Form.useForm();
     const [loading, setLoading] = useState(false);
     const [htmlContent, setHtmlContent] = useState('');
+    const nameValue = Form.useWatch('name', form);
+
+    useEffect(() => {
+        // Only auto-generate if it's a new template (doesn't have a code initially)
+        if (template?.code) return; 
+        
+        if (!nameValue) {
+            form.setFieldsValue({ code: '' });
+            return;
+        }
+
+        const delayDebounceFn = setTimeout(async () => {
+            try {
+                // Translate using free API MyMemory
+                const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(nameValue)}&langpair=es|en`);
+                const data = await response.json();
+                let translated = data.responseData?.translatedText || nameValue;
+                
+                // Slugify the translated text
+                const generatedCode = translated
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[^a-z0-9\s-]/g, '')
+                    .replace(/\s+/g, '-');
+                    
+                form.setFieldsValue({ code: generatedCode });
+            } catch (error) {
+                // Fallback to spanish slug if API fails
+                const generatedCode = nameValue
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[^a-z0-9\s-]/g, '')
+                    .replace(/\s+/g, '-');
+                form.setFieldsValue({ code: generatedCode });
+            }
+        }, 1000);
+
+        return () => clearTimeout(delayDebounceFn);
+    }, [nameValue, template, form]);
 
     useEffect(() => {
         if (visible) {
@@ -22,10 +61,14 @@ const EmailTemplateDrawer: React.FC<EmailTemplateDrawerProps> = ({ visible, onCl
                 form.setFieldsValue({
                     name: template.name,
                     subject: template.subject,
+                    code: template.code,
+                    isActive: template.isActive ?? true,
+                    delayMinutes: template.delayMinutes ?? 0,
                 });
                 setHtmlContent(template.htmlContent || '');
             } else {
                 form.resetFields();
+                form.setFieldsValue({ isActive: true, delayMinutes: 0 });
                 setHtmlContent('');
             }
         }
@@ -43,6 +86,9 @@ const EmailTemplateDrawer: React.FC<EmailTemplateDrawerProps> = ({ visible, onCl
             const data = {
                 name: values.name,
                 subject: values.subject,
+                code: values.code || null,
+                isActive: values.isActive,
+                delayMinutes: values.delayMinutes || 0,
                 htmlContent,
             };
 
@@ -92,10 +138,37 @@ const EmailTemplateDrawer: React.FC<EmailTemplateDrawerProps> = ({ visible, onCl
             <Form form={form} layout="vertical">
                 <Form.Item
                     name="name"
-                    label="Nombre Interno (ej. sendVideoRequestEmail)"
-                    rules={[{ required: true, message: 'Ingrese un nombre interno' }]}
+                    label="Título de la Plantilla (Editable)"
+                    rules={[{ required: true, message: 'Ingrese un título' }]}
                 >
-                    <Input placeholder="Identificador único para el sistema" disabled={!!template} />
+                    <Input placeholder="Ej. Bienvenida al Proceso de Captación" />
+                </Form.Item>
+
+                <Form.Item
+                    name="code"
+                    label={
+                        <span>
+                            Código del Sistema <Tooltip title="Identificador usado por el sistema para enviar correos automáticos. No se debe cambiar si ya tiene uno asignado.">(?)</Tooltip>
+                        </span>
+                    }
+                >
+                    <Input placeholder="codigo de plantilla" disabled={true} />
+                </Form.Item>
+
+                <Form.Item
+                    name="isActive"
+                    label="Estado de la Plantilla"
+                    valuePropName="checked"
+                >
+                    <Switch checkedChildren="Activa" unCheckedChildren="Inactiva" />
+                </Form.Item>
+
+                <Form.Item
+                    name="delayMinutes"
+                    label="Retraso de envío predeterminado (Minutos)"
+                    rules={[{ required: true, message: 'Ingrese un valor (puede ser 0)' }]}
+                >
+                    <InputNumber min={0} style={{ width: '100%' }} />
                 </Form.Item>
 
                 <Form.Item

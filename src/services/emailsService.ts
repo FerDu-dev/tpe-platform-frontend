@@ -2,6 +2,9 @@ import { api } from './api';
 
 export interface EmailTemplate {
     id: number;
+    code: string | null;
+    isActive: boolean;
+    delayMinutes: number;
     name: string;
     subject: string;
     htmlContent: string;
@@ -14,7 +17,7 @@ export interface StageEmail {
     stageId: number;
     emailTemplateId: number;
     order: number;
-    delayHours: number;
+    delayMinutes: number;
     emailTemplate?: EmailTemplate;
 }
 
@@ -50,12 +53,12 @@ export const emailsService = {
         return response.data;
     },
 
-    assignEmailToStage: async (stageId: number, data: { emailTemplateId: number; delayHours?: number; order?: number }): Promise<StageEmail> => {
+    assignEmailToStage: async (stageId: number, data: { emailTemplateId: number; delayMinutes?: number; order?: number }): Promise<StageEmail> => {
         const response = await api.post(`/emails/stages/${stageId}`, data);
         return response.data;
     },
 
-    updateStageEmail: async (id: number, data: { delayHours?: number; order?: number }): Promise<StageEmail> => {
+    updateStageEmail: async (id: number, data: { delayMinutes?: number; order?: number }): Promise<StageEmail> => {
         const response = await api.put(`/emails/stage-mappings/${id}`, data);
         return response.data;
     },
